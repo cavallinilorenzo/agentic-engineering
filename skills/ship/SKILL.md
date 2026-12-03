@@ -32,12 +32,12 @@ Work through these in order, cheapest first: each gate spares the dearer ones be
 2. **One theme.** Every commit serves one purpose. Move unrelated changes to their own branch.
 3. **Fast checks.** Run the fast checks from `engineering.md` (format, lint, types, the tests of the touched files) and fix what fails. Seconds here save minutes at gate 5. Commit.
 4. **Judge.** Call the Skill tool with `risk` once, then with `judge`, and pass the level on. Fix `critical` and `required` findings without asking, along with the optional ones that are cheap, axis by axis as each report returns, so a slow axis never holds up the fixes of a fast one. Commit once, then run gate 3 again. Put what remains in the PR's **Risk** section; do not stop to present the findings first.
-5. **Receipt.** Last, and once, because every earlier fix moves `HEAD` and voids the receipt. It must exist and be bound to `HEAD`:
+5. **Receipt.** Last, because every earlier fix moves `HEAD` and voids the receipt. It must exist and be bound to `HEAD`:
    ```bash
    receipt="$(git rev-parse --git-path verification-receipt.md)"
    test -f "$receipt" && grep -qx "Commit: $(git rev-parse HEAD)" "$receipt"
    ```
-   If this fails, dispatch the `verifier` agent. A failed verification blocks the PR: fix it, run gates 3 and 5 again, and run gate 4 again only when the fix touched behaviour a reviewer already cleared.
+   If this fails, dispatch the `verifier` agent: it re-verifies only what changed since the branch's last passing receipt, so a review fix costs minutes, not a full run. A failed verification blocks the PR: fix it, run gates 3 and 5 again, and run gate 4 again only when the fix touched behaviour a reviewer already cleared.
 
 ## Open the PR
 

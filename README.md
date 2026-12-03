@@ -291,13 +291,13 @@ With a single slice the plan is a comment on the issue. With several slices it c
 ### 3. Build
 
 - **`/build`** works on one ticket: creates the worktree, writes the test first, implements, commits and launches the `verifier`.
-- **`/swarm`** runs all the tickets of the spec following the blocks: independent ones in parallel, the others as soon as they are unblocked. One mid-tier subagent per ticket (Sonnet in Claude Code), each in its own worktree, towards a single integration branch and a single PR; one full verification at the end.
+- **`/swarm`** runs all the tickets of the spec following the blocks: independent ones in parallel, the others as soon as they are unblocked. One mid-tier subagent per ticket (Sonnet in Claude Code), each in its own worktree, towards a single integration branch and a single PR; one verification at the end, and review in `/ship`.
 - **`/fix`** first creates a command that "goes red" on that bug, then minimises, forms hypotheses, finds the root cause, writes the regression test and verifies.
 - **`/ui`** builds with a budgeted visual loop ([details](#interfaces)).
 
 ### 4. Verify: the proof
 
-**`/verify`** starts on its own. It runs the repo's commands on the exact commit, really uses the feature and writes the [receipt](#the-verification-receipt). If something is wrong, the receipt is not written as valid.
+**`/verify`** starts on its own. It runs the fast checks and the tests of the touched code on the exact commit (the full suite runs in CI), really uses the feature and writes the [receipt](#the-verification-receipt). A test that fails once and passes alone is recorded as a flake, not chased. If something is wrong, the receipt is not written as valid.
 
 ### 5. Review: judgement and understanding
 
@@ -360,7 +360,7 @@ Risk: medium (changes the total calculation)
 - desktop: /path/desktop.png
 ```
 
-**The receipt expires with every commit.** `/ship` accepts it only if `Commit:` matches `HEAD`, so an old verification cannot cover new code.
+**The receipt expires with every commit.** `/ship` accepts it only if `Commit:` matches `HEAD`, so an old verification cannot cover new code. Reverifying after a small fix covers only the delta: criteria the new commits leave untouched are carried from the earlier receipt and marked so.
 
 ## Pull request standards
 

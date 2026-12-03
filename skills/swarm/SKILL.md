@@ -30,7 +30,7 @@ Talk to the user in their language. Commits, PR text, issue text and code stay i
    - starts long measurements (benchmarks, soaks) in the background and ends its turn; a `Monitor` or the orchestrator resumes it when they finish;
    - merges the integration branch tip into its own branch before reporting done.
 5. **Merge** each finished implementer. When its branch already contains the integration tip, fast-forward the integration branch yourself: the implementer's checks already cover that commit. Otherwise dispatch a mid-tier merger subagent, which resolves conflicts and runs only the checks the implementer has not already run at that commit. Each merge can widen the frontier: go back to step 4 until no ticket remains.
-6. **Review, then verify once.** Call the Skill tool with `judge` on the integration branch. One fresh mid-tier implementer fixes all findings and runs the fast checks. Then dispatch the `verifier` agent on the final commit: a full verification is the slowest step of the swarm, so it runs once, after every fix. A failed verification goes back to one implementer, then to the `verifier` again.
+6. **Verify once.** Dispatch the `verifier` agent on the integration tip. A failed verification goes back to one implementer, then to the `verifier` again. Review stays with `/ship`, which runs `judge` and re-verifies only what its fixes touch.
 7. **Clean up** every implementer worktree and its branch.
 
 An implementer that dies mid-ticket (usage limit, crash) is resumed in its existing worktree: briefed with the branch and path, it continues from the last commit. Remove that worktree only after its branch is merged or the user agrees to discard it.
