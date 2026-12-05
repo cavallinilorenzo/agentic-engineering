@@ -290,8 +290,8 @@ With a single slice the plan is a comment on the issue. With several slices it c
 
 ### 3. Build
 
-- **`/build`** works on one ticket: creates the worktree, writes the test first, implements, commits and launches the `verifier`.
-- **`/swarm`** runs all the tickets of the spec following the blocks: independent ones in parallel, the others as soon as they are unblocked. One mid-tier subagent per ticket (Sonnet in Claude Code), each in its own worktree, towards a single integration branch and a single PR; one verification at the end, and review in `/ship`.
+- **`/build`** works on one ticket: assigns it to you, creates the worktree, writes the test first, implements, commits and launches the `verifier`.
+- **`/swarm`** runs all the tickets of the spec following the blocks: independent ones in parallel, the others as soon as they are unblocked. One mid-tier subagent per ticket (Sonnet in Claude Code), each in its own worktree, towards a single integration branch and a single PR. It assigns the spec and its tickets to you first, and closes each ticket as soon as it is merged into the integration branch; the spec closes when the PR merges. One verification at the end, and review in `/ship`.
 - **`/fix`** first creates a command that "goes red" on that bug, then minimises, forms hypotheses, finds the root cause, writes the regression test and verifies.
 - **`/ui`** builds with a budgeted visual loop ([details](#interfaces)).
 
