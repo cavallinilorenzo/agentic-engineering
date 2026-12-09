@@ -10,7 +10,7 @@ A discipline for bugs. Skip phases only when explicitly justified: a one-line bu
 
 Work in a linked worktree on a `fix/<topic>` branch, issue number first when there is one, as `/build` describes. A bug from an issue is checked and claimed first, as in `/build` step 1.
 
-When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
+When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in the area you're touching. In a GPUI Kit repo (`gpui-kit` or `gpui-component` in `Cargo.toml`), call the Skill tool with `gpui-kit` before changing code.
 
 Talk to the user in their language. Commits, PR text, issue text and code stay in English.
 

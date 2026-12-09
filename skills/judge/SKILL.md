@@ -14,7 +14,7 @@ Talk to the user in their language. Commits, PR text, issue text and code stay i
 1. **Pin the fixed point.** Default: the merge-base with the default branch. Capture `git diff <base>...HEAD` and `git log <base>..HEAD --oneline`. A bad ref or an empty diff stops here.
 2. **Classify.** Use the risk level the caller states; otherwise call the Skill tool with `risk`. Low risk with green CI needs no judge: report that and stop.
 3. **Gather sources.**
-   - **Standards**: `CODING_STANDARDS.md`, `CONTRIBUTING.md`, and any file documenting how code is written.
+   - **Standards**: `CODING_STANDARDS.md`, `CONTRIBUTING.md`, and any file documenting how code is written. In a GPUI Kit repo, also the Coding Guides in the `gpui-kit` skill and, for a visible change, the guide in the `gpui-kit-design-guides` skill.
    - **Spec**: issues referenced by commits, a path from the user, or files matching the branch. With no spec, skip that axis and say so.
 4. **Dispatch in parallel**, one `reviewer` agent per axis, passing commands and paths as pointers. Where the harness has no subagents, review one axis at a time from its brief alone, setting aside what earlier axes found.
    - **Standards**, always.

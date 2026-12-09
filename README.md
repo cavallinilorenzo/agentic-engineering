@@ -185,6 +185,15 @@ These are called by the other commands. You can type them, but usually there is 
 | `codebase-design` | Vocabulary for designing deep modules | `/slice`, `tdd` |
 | `writing-for-agents` | Rules for writing documents for agents | Whoever edits these skills |
 
+Stack skills, for one kind of project. They load on their own when the work touches that stack, and the commands call them in a repo that uses it:
+
+| Skill | What it does | Used by |
+|---|---|---|
+| `gpui-kit` | Builds Rust desktop apps with [GPUI Kit](https://github.com/longbridge/gpui-kit): component catalogue, GPUI mechanics, Coding Guides, app driver for screenshots | `/build`, `/swarm`, `/fix`, `/ui`, `/judge` in a repo with `gpui-kit` or `gpui-component` in `Cargo.toml` |
+| `gpui-kit-design-guides` | GPUI Kit Design Guides: layout, spacing, colour, states, overlays, copy | `/build` and `/judge` for visible changes, `/ui` |
+
+They are copied unchanged from GPUI Kit, under Apache-2.0: see [NOTICE.md](NOTICE.md).
+
 ## What to do in each situation
 
 ### Starting work
@@ -232,6 +241,7 @@ These are called by the other commands. You can type them, but usually there is 
 | Polish something that already exists | `/ui` and name the screen |
 | Repo without `DESIGN.md` | `/ui` derives it from the code and writes it |
 | macOS or SwiftUI app | `/ui`: the audit uses Apple's guidelines instead of the web ones |
+| GPUI Kit desktop app (Rust) | `/ui`: follows the GPUI Kit Design Guides, takes light and dark screenshots with the app driver and audits against their checklist |
 
 ### Opening and understanding a PR
 
@@ -479,8 +489,8 @@ This repo defines only two agents:
 2. **References:** asks you for 1-3 real examples you like.
 3. **Direction:** a brief under 150 words, with choices that come from the subject, not from generic defaults.
 4. **Construction:** Opus decides and judges, a Sonnet subagent implements, including empty, loading and error states.
-5. **Visual loop:** desktop and mobile screenshots with Playwright CLI on fake data, **at most 3 rounds per screen**, then it stops and asks you.
-6. **Audit:** Vercel's [Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines) in a subagent, only on the touched files. For SwiftUI, Apple's guidelines.
+5. **Visual loop:** desktop and mobile screenshots with Playwright CLI on fake data, **at most 3 rounds per screen**, then it stops and asks you. For GPUI Kit, light and dark screenshots with the app driver.
+6. **Audit:** Vercel's [Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines) in a subagent, only on the touched files. For SwiftUI, Apple's guidelines. For GPUI Kit, the Design review checklist of `gpui-kit-design-guides`.
 7. **Animations:** Emil Kowalski's skill, only when needed.
 
 Images cost about 3-5k tokens per round, that is 10-16k per screen: an estimate to be measured. The biggest saving comes from not redoing work because of a vague brief.
@@ -500,7 +510,7 @@ NOTICE.md                 origin and licence of every skill
 
 **Where each skill comes from:** [NOTICE.md](NOTICE.md) states for each one whether it is copied, reworked or new, with commit and licence.
 
-In short: the base is [Matt Pocock](https://github.com/mattpocock/skills), the six-phase cycle comes from [Addy Osmani](https://github.com/addyosmani/agent-skills), some ideas from [pstack](https://github.com/cursor/plugins/tree/main/pstack), the UI guidelines from [Vercel](https://github.com/vercel-labs/web-interface-guidelines).
+In short: the base is [Matt Pocock](https://github.com/mattpocock/skills), the six-phase cycle comes from [Addy Osmani](https://github.com/addyosmani/agent-skills), some ideas from [pstack](https://github.com/cursor/plugins/tree/main/pstack), the UI guidelines from [Vercel](https://github.com/vercel-labs/web-interface-guidelines), the GPUI skills from [GPUI Kit](https://github.com/longbridge/gpui-kit).
 
 **Editing the skills:** run `npm test` before every commit. It checks names, cross-references, citations and the dangerous cleanup cases.
 
@@ -524,3 +534,4 @@ The deterministic parts have tests: installation, worktree cleanup, skill struct
 | The `/ui` budget | Tokens are an estimate |
 | `second_opinion` with OpenCode Go | The exact command is still to be defined |
 | Subagents on OpenCode | The skills work, but `reviewer` and `verifier` use the Claude Code format |
+| GPUI Kit skills inside `/build` and `/ui` | Not yet run on a real GPUI Kit app |

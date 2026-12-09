@@ -1,6 +1,6 @@
 # Origin of every skill
 
-This project is licensed under the MIT licence (see [LICENSE](LICENSE)). It reuses other people's material, credited here with commit and licence.
+This project is licensed under the MIT licence (see [LICENSE](LICENSE)). It reuses other people's material, credited here with commit and licence. Material under another licence keeps it: see the GPUI Kit skills below.
 
 - **Copied:** original text. Only the names and the listed references change.
 - **Reworked:** starts from one or more sources, with structure or content rewritten.
@@ -14,6 +14,7 @@ This project is licensed under the MIT licence (see [LICENSE](LICENSE)). It reus
 | Addy | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | `301b02b12bff98e4688e6984af6556802322bbde` | MIT |
 | pstack | [cursor/plugins, pstack folder](https://github.com/cursor/plugins/tree/main/pstack) | `bb68f2365eceafa0cb2d253112f675acf5f144cc` | MIT |
 | Vercel | [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) | `434b7f91364665f2f733b310ec54809bf8f37937` | MIT |
+| GPUI Kit | [longbridge/gpui-kit](https://github.com/longbridge/gpui-kit) | `67b36e114e8c0a9b84f30719ade0d307207598a5` | Apache-2.0 |
 
 ## Copied
 
@@ -26,6 +27,8 @@ This project is licensed under the MIT licence (see [LICENSE](LICENSE)). It reus
 | `domain-modeling` | Matt `engineering/domain-modeling` | None |
 | `codebase-design` | Matt `engineering/codebase-design` | None |
 | `writing-for-agents` | Matt `productivity/writing-for-agents` | None |
+| `gpui-kit` | GPUI Kit `skills/gpui-kit` | None; `LICENSE` added |
+| `gpui-kit-design-guides` | GPUI Kit `skills/gpui-kit-design-guides` | None; `LICENSE` added |
 
 Files copied inside reworked skills:
 
@@ -64,6 +67,10 @@ Files copied inside reworked skills:
 | `scripts/` | No source |
 
 ## Licence texts
+
+The GPUI Kit skills are Copyright 2024 - 2026 Longbridge, under the Apache License 2.0. The full text, with Longbridge's notice, ships as `LICENSE` inside each of the two skill folders, copied from upstream `LICENSE-APACHE`. Upstream has no `NOTICE` file. `/build`, `/fix`, `/swarm`, `/ui` and `/judge` only point at these skills; their text is not copied there.
+
+The other sources are under MIT:
 
 ```text
 MIT License

@@ -40,6 +40,8 @@ Done when the user has one next action, or their question about the workflow is 
 
 Internal, called by the others but also typeable: `tdd`, `risk`, `research`, `prototype`, `domain-modeling`, `codebase-design`, `writing-for-agents`.
 
+Stack skills, called by `/build`, `/swarm`, `/fix`, `/ui` and `/judge` in a GPUI Kit repo (`gpui-kit` or `gpui-component` in `Cargo.toml`): `gpui-kit` for code, `gpui-kit-design-guides` for anything visible.
+
 ## The usual routes
 
 - **Bug:** `/fix` → `/ship` → `/explain`
