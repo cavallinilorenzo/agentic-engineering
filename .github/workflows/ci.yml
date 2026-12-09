@@ -47,6 +47,8 @@ jobs:
         run: |
           export HOME="$(mktemp -d)"
           npm exec --yes --package="$(ls "$GITHUB_WORKSPACE"/agentic-engineering-*.tgz)" -- agentic-engineering --global --all
+          test -f "$HOME/.agents/skills/spec/SKILL.md"
+          test -L "$HOME/.claude/skills/spec"
           test -f "$HOME/.claude/skills/spec/SKILL.md"
           test -f "$HOME/.claude/agents/reviewer.md"
 

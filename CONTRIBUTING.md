@@ -20,9 +20,9 @@ npm run lint    # shellcheck (needs shellcheck installed)
 
 Releases are automatic. To publish a new version:
 
-1. In a PR, bump the version: `npm version patch --no-git-tag-version` (or `minor`, `major`).
+1. In a PR, bump the version: `npm version patch --no-git-tag-version` (or `minor`, `major`), and set the same version in `.claude-plugin/plugin.json`. The tests fail if the two differ.
 2. Merge it. The `Release` workflow sees a version npm does not have, runs the tests, publishes to npm with provenance, and creates the `v<version>` tag and GitHub release with generated notes.
-3. Users running `npx agentic-engineering@latest` get it on their next run; re-running the installer updates their copies.
+3. Users running `npx agentic-engineering@latest` get it on their next run; re-running the installer updates their copies. Plugin installs pick it up when the plugin version changes.
 
 ### One-time npm setup
 

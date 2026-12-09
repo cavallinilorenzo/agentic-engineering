@@ -1,9 +1,15 @@
 {
   "name": "agentic-engineering",
-  "version": "0.5.0",
-  "description": "Skills and subagents for engineering software with coding agents, installed into ~/.claude.",
+  "version": "0.6.0",
+  "description": "Skills and subagents for engineering software with coding agents: Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, OpenCode and more.",
   "keywords": [
     "claude-code",
+    "codex",
+    "cursor",
+    "github-copilot",
+    "gemini-cli",
+    "antigravity",
+    "opencode",
     "agent-skills",
     "coding-agents",
     "ai-agents",
@@ -21,10 +27,10 @@
   },
   "type": "module",
   "bin": {
-    "agentic-engineering": "bin/cli.mjs"
+    "agentic-engineering": "cli/cli.mjs"
   },
   "files": [
-    "bin",
+    "cli",
     "skills",
     "agents",
     "scripts/clean-worktrees.sh",

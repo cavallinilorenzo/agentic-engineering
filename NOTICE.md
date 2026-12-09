@@ -15,6 +15,8 @@ This project is licensed under the MIT licence (see [LICENSE](LICENSE)). It reus
 | pstack | [cursor/plugins, pstack folder](https://github.com/cursor/plugins/tree/main/pstack) | `bb68f2365eceafa0cb2d253112f675acf5f144cc` | MIT |
 | Vercel | [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) | `434b7f91364665f2f733b310ec54809bf8f37937` | MIT |
 | GPUI Kit | [longbridge/gpui-kit](https://github.com/longbridge/gpui-kit) | `67b36e114e8c0a9b84f30719ade0d307207598a5` | Apache-2.0 |
+| skills.sh | [vercel-labs/skills](https://github.com/vercel-labs/skills) | `b8bd9835b665fc434c9ed54247a5f320a4208707` | MIT |
+| Matt (plugin) | [mattpocock/skills](https://github.com/mattpocock/skills) | `1fffdf0c54d934d4cde43044cdf7477ec5284dfd` | MIT |
 
 ## Copied
 
@@ -65,6 +67,8 @@ Files copied inside reworked skills:
 | `ui` | Anthropic [`frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (Apache-2.0), inspiration only; Matt `prototype`; [Emil Kowalski](https://github.com/emilkowalski/skills) (MIT), optional reference not included |
 | `agents/reviewer.md`, `agents/verifier.md` | Simon Willison, [Subagents](https://simonwillison.net/guides/agentic-engineering-patterns/subagents/) |
 | `scripts/` | No source |
+| `cli/cli.mjs` | skills.sh `docs/agents.md`: the folder each agent reads and the shared `.agents/skills` with links, inspiration only; the agent table follows its paths |
+| `.claude-plugin/` | Matt (plugin) `.claude-plugin/` and `.agents/install-block.md`: one manifest serving Claude Code, Codex and Copilot, inspiration only |
 
 ## Licence texts
 

@@ -1,6 +1,6 @@
 # Agentic Engineering
 
-My set of skills and subagents for doing software engineering with coding agents.
+My set of skills and subagents for doing software engineering with coding agents: Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, OpenCode and 20 more.
 
 ```
 Total fog     /fog ───┐
@@ -42,39 +42,146 @@ Not sure what to do now? Type **`/ask`**: it looks at the repo state and tells y
 
 ### 1. Install
 
+Pick **one route per agent**. The npx installer copies files you own and can edit, and you update them by running it again. A plugin updates itself, but its commands carry a prefix (`/agentic-engineering:spec`). With both you get every skill twice.
+
 ```bash
 npx agentic-engineering@latest
 ```
 
-In a terminal it asks three things: **which tool**, **where** to install and **which skills**.
+In a terminal it asks three things, shows the plan and waits for your confirmation:
 
-- **Tool:** Claude Code (`~/.claude`, which OpenCode reads too) or Antigravity (`~/.gemini/config`, skills only: see [Other tools](#other-tools)).
-- **Global** (`~/.claude` or `~/.gemini/config`): the skills apply in every project.
-- **This repo only** (`.claude/` or `.agents/` at the root of the current repo): they apply only there, and you can commit them.
-- **Which skills:** a numbered list; answer with numbers or ranges (`1,3,5-8`), or press Enter for all. Skills call each other (`/ship` uses `judge`, `verify`, `risk`), so if you remove one, the ones that name it will not fully work.
+- **Where:** **Global** (under `~`, every project) or **This repo** (inside the current repo, so you can commit the skills).
+- **Which agents:** **Any agent** is always included: the skills go to `.agents/skills`, the [Agent Skills](https://agentskills.io) folder that Codex, OpenCode, Cline and every agent following the standard read. Then you tick the agents with a folder of their own, such as Claude Code, Cursor or Windsurf; the ones found on your machine are already ticked, and you can tick none. 28 are named: `npx agentic-engineering@latest agents` lists them with their folders.
+- **Which skills:** all of them (recommended), or a pick grouped into commands, building blocks and stack skills. Skills call each other (`/ship` uses `judge`, `verify`, `risk`), so if you remove one, the ones that name it will not fully work.
 
-For Claude Code, agents are always installed together with the skills. There is no need to clone the repo. Without prompts, for example in a script:
+It keeps **one copy** of each skill in `.agents/skills`, the folder that Codex, OpenCode, Cline, Warp, Zed and others read, and in a repo also Cursor, GitHub Copilot, Gemini CLI and Antigravity. Every agent with its own folder (`~/.claude/skills`, `~/.cursor/skills`, ...) gets a link to that copy, so an update reaches them all. Commands stay `/spec`, `/slice`, etc., with no prefix. There is no need to clone the repo.
+
+<details>
+<summary><strong>Claude Code</strong></summary>
 
 ```bash
-npx agentic-engineering@latest --global --all               # everything, global
-npx agentic-engineering@latest --project --skills=spec,tdd  # only these, only in the repo
-npx agentic-engineering@latest --yes                        # global, all, no prompts
-npx agentic-engineering@latest --dry-run                    # show what would change, touch nothing
-npx agentic-engineering@latest --tool=antigravity --global --all  # everything, for Antigravity
+npx agentic-engineering@latest --agent=claude-code
 ```
 
-### Other tools
+Also installs the `reviewer` and `verifier` subagents and, globally, the worktree cleanup script (step 3). As a plugin that updates itself:
 
-The skills are plain `SKILL.md` folders, so any tool that reads that format can load them. Antigravity lists them in its Customizations panel and turns each into a `/<name>` command. What depends on Claude Code:
+```bash
+claude plugin marketplace add cavallinilorenzo/agentic-engineering
+claude plugin install agentic-engineering@cavallinilorenzo
+```
 
-- **`reviewer` and `verifier` agents:** Claude Code's format, so `--tool=antigravity` skips them. Without subagents, `judge` reviews one axis at a time and the skills run verification in the same session.
-- **Model per subagent:** the skills name tiers (_mid-tier_, _top-tier_) with the Claude Code value in brackets. A tool that cannot pick a model per subagent runs everything on the session's model.
-- **Worktree cleanup hook:** it lives in `~/.claude/settings.json`, so it is installed for Claude Code only.
-- **`disable-model-invocation`:** Antigravity's docs do not mention it, so commands such as `/ship` may also start on their own there.
+</details>
 
-`--skills` gives the complete list: skills the installer previously put in the same scope that are not in the list are removed. The worktree cleanup script (step 3) is installed only globally.
+<details>
+<summary><strong>Codex</strong></summary>
 
-If a name is already taken, the old item is moved to `backups/agentic-engineering-<date>/` inside `.claude`. Skills stay `/spec`, `/slice`, etc., with no plugin prefix.
+```bash
+npx agentic-engineering@latest --agent=codex
+```
+
+Codex reads `~/.agents/skills` directly. As a plugin:
+
+```bash
+codex plugin marketplace add cavallinilorenzo/agentic-engineering
+codex plugin add agentic-engineering@cavallinilorenzo
+```
+
+</details>
+
+<details>
+<summary><strong>GitHub Copilot</strong> (CLI and VS Code)</summary>
+
+```bash
+npx agentic-engineering@latest --agent=github-copilot
+```
+
+As a plugin:
+
+```bash
+copilot plugin marketplace add cavallinilorenzo/agentic-engineering
+copilot plugin install agentic-engineering@cavallinilorenzo
+```
+
+In VS Code: **Chat: Install Plugin From Source**, then `https://github.com/cavallinilorenzo/agentic-engineering`.
+
+</details>
+
+<details>
+<summary><strong>Cursor</strong></summary>
+
+```bash
+npx agentic-engineering@latest --agent=cursor
+```
+
+</details>
+
+<details>
+<summary><strong>Gemini CLI</strong></summary>
+
+```bash
+npx agentic-engineering@latest --agent=gemini-cli
+```
+
+Or with Gemini's own installer (run it again to update):
+
+```bash
+gemini skills install https://github.com/cavallinilorenzo/agentic-engineering.git --path skills
+```
+
+</details>
+
+<details>
+<summary><strong>Antigravity</strong></summary>
+
+```bash
+npx agentic-engineering@latest --agent=antigravity
+```
+
+Antigravity lists the skills in its Customizations panel and turns each into a `/<name>` command.
+
+</details>
+
+<details>
+<summary><strong>OpenCode</strong></summary>
+
+```bash
+npx agentic-engineering@latest --agent=opencode
+```
+
+OpenCode reads `~/.agents/skills` and `~/.claude/skills`. If you also pick Claude Code, both folders lead to the same copy.
+
+</details>
+
+<details>
+<summary><strong>Windsurf, Kiro, Roo Code, Goose, Amp and every other agent</strong></summary>
+
+```bash
+npx agentic-engineering@latest agents                 # ids and folders
+npx agentic-engineering@latest --agent=windsurf,kiro-cli
+npx agentic-engineering@latest --agent=universal      # only .agents/skills, for any agent that reads it
+```
+
+For an agent not on the list, [skills.sh](https://skills.sh) reads this repo too:
+
+```bash
+npx skills@latest add cavallinilorenzo/agentic-engineering -a <agent>
+```
+
+</details>
+
+Without prompts, for example in a script:
+
+```bash
+npx agentic-engineering@latest --global --all                       # everything, global, agents of the last install
+npx agentic-engineering@latest --agent=claude-code,codex,cursor --yes # these agents, all skills, no prompts
+npx agentic-engineering@latest --project --skills=spec,tdd          # only these, only in the repo
+npx agentic-engineering@latest --copy                               # real copies instead of links
+npx agentic-engineering@latest --dry-run                            # show what would change, touch nothing
+```
+
+`--agent` and `--skills` give the complete list: links and skills the installer previously put in the same scope that are not in the list are removed. Without `--agent`, it reuses the agents of the last install, or Claude Code the first time. Use `--copy` on a file system without links, or for an agent that does not follow them.
+
+If a name is already taken, the old item is moved to `backups/agentic-engineering-<date>/` next to it, for example inside `~/.claude`.
 
 To try an unreleased branch, use GitHub directly:
 
@@ -82,18 +189,27 @@ To try an unreleased branch, use GitHub directly:
 npx github:cavallinilorenzo/agentic-engineering
 ```
 
+#### What depends on Claude Code
+
+The skills are plain `SKILL.md` folders, the [Agent Skills](https://agentskills.io) format, so they load in any agent above. Some parts are Claude Code's:
+
+- **`reviewer` and `verifier` subagents:** Claude Code's format, so they are installed only with Claude Code (the plugin carries them too). Without subagents, `judge` reviews one axis at a time and the skills run verification in the same session.
+- **Model per subagent:** the skills name tiers (_mid-tier_, _top-tier_) with the Claude Code value in brackets. An agent that cannot pick a model per subagent runs everything on the session's model.
+- **Worktree cleanup hook:** it lives in `~/.claude/settings.json`, so it is installed for Claude Code only.
+- **`disable-model-invocation`:** agents that ignore it may also start commands such as `/ship` on their own.
+
 ### 2. Retire replaced skills (optional)
 
 ```bash
 npx agentic-engineering@latest --retire
 ```
 
-Moves to the backup the old skills that this set replaces, such as `wayfinder`, `to-spec`, `implement`, `pr`, `code-review` and `impeccable`, together with their agents. The exact list is at the top of `bin/cli.mjs`.
+Moves to the backup the old skills that this set replaces, such as `wayfinder`, `to-spec`, `implement`, `pr`, `code-review` and `impeccable`, together with their agents, from `~/.claude`. The exact list is at the top of `cli/cli.mjs`.
 
 These things must be done by hand:
 
 - **Impeccable hooks:** if you had them, remove the entries that name it from `SessionStart`, `PostToolUse` and `Stop` in `~/.claude/settings.json`.
-- **OpenCode:** it reads both `~/.claude/skills` and `~/.agents/skills`. If you keep old copies in `~/.agents/skills`, remove them, otherwise you will get duplicate names.
+- **Old copies in `~/.agents/skills`:** the installer leaves alone what it did not create there. Remove old skills with the names it replaces, otherwise agents that read the folder get duplicate names.
 
 ### 3. Enable automatic worktree cleanup
 
@@ -132,17 +248,17 @@ Inside each repo you want to work in, once:
 
 ```bash
 npx agentic-engineering@latest                       # update: rerun the installation
-npx agentic-engineering@latest uninstall --global    # removes only what it installed in ~/.claude
-npx agentic-engineering@latest uninstall --project   # same, in .claude of the current repo
+npx agentic-engineering@latest uninstall --global    # removes only what it installed under ~, for every agent
+npx agentic-engineering@latest uninstall --project   # same, inside the current repo
 ```
 
-Each scope has its own `agentic-engineering.json`, so global and repo are updated and removed separately.
+Each scope records what it installed in its own `.agents/agentic-engineering.json`, so global and repo are updated and removed separately. An install made by version 0.5 or earlier is taken over on the first run, without backups.
 
 An update overwrites the copies it installed, so manual edits to those skills are lost. To change them, work in the repo.
 
 ### For people developing the skills
 
-When you clone the repo, `./scripts/install.sh --apply` creates symlinks instead of copies, so changes show up immediately. Do not mix the two methods on the same `~/.claude`.
+When you clone the repo, `./scripts/install.sh --apply` creates symlinks instead of copies, so changes show up immediately. It covers Claude Code only. Do not mix the two methods on the same `~/.claude`.
 
 ### Optional
 
@@ -500,7 +616,8 @@ Images cost about 3-5k tokens per round, that is 10-16k per screen: an estimate 
 ```
 skills/<name>/SKILL.md    one folder per skill
 agents/                   reviewer and verifier
-bin/cli.mjs               installer for npx (copies into ~/.claude)
+cli/cli.mjs               installer for npx (copies into .agents/skills, links for each agent)
+.claude-plugin/           plugin manifest for Claude Code, Codex and GitHub Copilot
 scripts/install.sh        symlink installer, for people developing
 scripts/clean-worktrees.sh  worktree cleanup after merge
 tests/                    checks on skills, installation and cleanup
@@ -534,4 +651,7 @@ The deterministic parts have tests: installation, worktree cleanup, skill struct
 | The `/ui` budget | Tokens are an estimate |
 | `second_opinion` with OpenCode Go | The exact command is still to be defined |
 | Subagents on OpenCode | The skills work, but `reviewer` and `verifier` use the Claude Code format |
+| Plugin from GitHub on Claude Code, Copilot and VS Code | `claude plugin validate` passes and Codex installs it from a local checkout; installing from GitHub has not been run |
+| `gemini skills install --path skills` | Not yet run |
+| npx install for agents other than Claude Code | Folders taken from skills.sh's table: the tests check the files land there, not that each agent loads them |
 | GPUI Kit skills inside `/build` and `/ui` | Not yet run on a real GPUI Kit app |

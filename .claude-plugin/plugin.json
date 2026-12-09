@@ -1,0 +1,26 @@
+{
+  "name": "agentic-engineering",
+  "version": "0.6.0",
+  "description": "Skills and subagents for engineering software with coding agents: spec, slice, test-first build, verification receipts, independent review and pull requests.",
+  "author": {
+    "name": "Lorenzo Cavallini",
+    "url": "https://github.com/cavallinilorenzo"
+  },
+  "homepage": "https://github.com/cavallinilorenzo/agentic-engineering#readme",
+  "repository": "https://github.com/cavallinilorenzo/agentic-engineering",
+  "license": "MIT",
+  "keywords": [
+    "engineering",
+    "skills",
+    "tdd",
+    "code-review",
+    "verification",
+    "subagents",
+    "worktrees"
+  ],
+  "skills": "./skills/",
+  "agents": [
+    "./agents/reviewer.md",
+    "./agents/verifier.md"
+  ]
+}
