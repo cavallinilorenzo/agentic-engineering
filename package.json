@@ -1,6 +1,6 @@
 {
   "name": "agentic-engineering",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Skills and subagents for engineering software with coding agents, installed into ~/.claude.",
   "keywords": [
     "claude-code",
