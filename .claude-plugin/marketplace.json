@@ -1,0 +1,25 @@
+{
+  "name": "cavallinilorenzo",
+  "owner": {
+    "name": "Lorenzo Cavallini",
+    "url": "https://github.com/cavallinilorenzo"
+  },
+  "description": "Agentic Engineering as an installable plugin for Claude Code, Codex and GitHub Copilot.",
+  "plugins": [
+    {
+      "name": "agentic-engineering",
+      "source": "./",
+      "description": "Skills and subagents for engineering software with coding agents: spec, slice, test-first build, verification receipts, independent review and pull requests.",
+      "category": "development",
+      "keywords": [
+        "engineering",
+        "skills",
+        "tdd",
+        "code-review",
+        "verification",
+        "subagents",
+        "worktrees"
+      ]
+    }
+  ]
+}
