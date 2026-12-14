@@ -21,7 +21,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
 7. **Quiz the user.** Show the design decisions and the numbered slices with what each delivers, its blockers and how it will be verified. Ask whether the granularity is right, whether each blocker truly gates, and whether anything should merge or split. Iterate until approved.
 8. **Publish.**
    - One slice: post the plan as a comment on the issue, label it `ready-for-agent` and mark it **Todo**.
-   - Several slices: one ticket per slice in dependency order, blockers first, using the tracker's native blocking links, labelled `ready-for-agent` and marked **Todo**, as is the spec. Each ticket is a sub-issue of the spec when the tracker supports it.
+   - Several slices: one ticket per slice in dependency order, blockers first, using the tracker's native blocking links, labelled `ready-for-agent` and marked **Todo**. Mark the spec **Todo** too, status only. Each ticket is a sub-issue of the spec when the tracker supports it.
    - ADR and glossary drafts go in the ticket of the first slice that depends on them, under `## Docs to record`, and every ticket that relies on a decision restates it in prose. `/build` commits them with that slice, so the plan needs no docs-only PR and no merge before building.
 
 Done when every acceptance criterion of the spec is covered by a slice, and every slice has its own verification. Finish by telling the user the next step: `/build <ticket>`, or `/swarm <spec>` to build every ticket, in dependency order, onto one branch.

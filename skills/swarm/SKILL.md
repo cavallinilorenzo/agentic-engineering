@@ -12,7 +12,7 @@ Tickets that block each other run in order: finishing one widens the frontier. I
 
 The result is one integration branch and one PR for the whole spec.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup`.
+The issue tracker should have been provided to you. If not, tell the user to run `/setup`. A tracker doc with no **Status** section has no statuses: skip status steps, and the landing comment is the record. One that also lacks **Land** predates this: follow its **Complete** and suggest `/setup`.
 
 Talk to the user in their language. Commits, PR text, issue text and code stay in English.
 
@@ -20,7 +20,7 @@ Talk to the user in their language. Commits, PR text, issue text and code stay i
 
 ## Steps
 
-1. **Read the graph.** Read the spec and tickets. A ticket already In review whose work is on the integration branch is landed, and a Done one is finished: build neither. A blocking link needs a proven reason: two frontier tickets that edit the same file, or one consuming the other's output. Sequence on that evidence only; every other pair runs in parallel.
+1. **Read the graph.** Read the spec and tickets. A closed ticket is finished. An open one that is In review, or has a landing comment, is landed when its work is on the integration branch, and otherwise stops the swarm: name it. Build neither kind. A blocking link needs a proven reason: two frontier tickets that edit the same file, or one consuming the other's output. Sequence on that evidence only; every other pair runs in parallel.
 2. **Claim the work.** Assign the spec and every open ticket to the user on the tracker (`@me`) and mark the spec **In progress**, before any branch, so nobody else picks a ticket up mid-swarm. A ticket assigned to someone else stops the swarm: name it, give one recommendation, and wait.
 3. **Explore once, if needed**, in the same turn as step 5's first implementer, never ahead of it. A mid-tier subagent saves notes outside the repo; implementers start from pointers and read the notes when they exist.
 4. **Create the integration branch** `feat/<n>-<topic>` from the default branch, in a worktree, where `<n>` is the spec's issue number, so `/ship #<n>` finds it.

@@ -11,7 +11,7 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - **List**: `grep -rE '^(Status|Labels|Blocked by|Type):' .scratch/`, then read the files you pick
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 - **Claim**: a ticket already `Status: In progress` is taken; otherwise set it and save before any work
-- **Land**: a ticket merged into an integration branch gets `Status: In review`, with a note under `## Comments` saying where it landed; `Done` once the branch merges
+- **Land**: a ticket merged into an integration branch gets `Status: In review`, with a note under `## Comments` saying where it landed; `Done` once the branch merges. No `Closes` reaches a file: whoever finds an In review ticket whose work is in the default branch sets `Done`
 
 ## Status
 
@@ -31,8 +31,8 @@ Used by `/fog`. The **map** is a file with one **child** file per ticket.
 
 - **Map**: `.scratch/<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
 - **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); the `Status:` line records the stage.
-- **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `Done`.
-- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
+- **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `Done` or `Not planned`.
+- **Frontier**: scan `.scratch/<effort>/issues/` for unblocked files in `Backlog` or `Todo`; first by number wins.
 - **Claim**: see **Claim** under Conventions.
 - **Resolve**: append the answer under an `## Answer` heading, set `Status: Done`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
 - **Rule out**: note why, set `Status: Not planned`.

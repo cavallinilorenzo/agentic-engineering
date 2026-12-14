@@ -20,7 +20,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 The stage of the work: **Backlog** (not ready), **Todo** (ready to start), **In progress**, **In review**, **Done**, **Not planned**. Labels say who can take it and what it lacks; the assignee is the claim.
 
-Set it with `gh api -X PATCH 'repos/{owner}/{repo}/issues/<n>' -f status="In progress" --jq .status.name`. `gh issue` has no flag or JSON field for it. The printed name confirms the write: without triage permission GitHub ignores it silently. **Done** and **Not planned** close the issue.
+Read it with `gh api 'repos/{owner}/{repo}/issues/<n>' --jq .status.name`: the `gh issue view` JSON lacks it. Set it with `gh api -X PATCH 'repos/{owner}/{repo}/issues/<n>' -f status="In progress" --jq .status.name`. `gh issue` has no flag or JSON field for it. The printed name confirms the write: without triage permission GitHub ignores it silently. **Done** and **Not planned** close the issue.
 
 GitHub moves some on its own: a new issue starts in Backlog, assigning a person moves it to Todo (never to In progress), a linked draft PR to In progress, a linked ready PR (`Closes #<n>`) to In review, and closing to Done or Not planned.
 
