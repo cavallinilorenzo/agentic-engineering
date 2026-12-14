@@ -6,13 +6,17 @@ Issues and specs for this repo live as GitLab issues. Use the [`glab`](https://g
 
 - **Create an issue**: `glab issue create --title "..." --description "..."`. Use a heredoc for multi-line descriptions. Pass `--description -` to open an editor.
 - **Read an issue**: `glab issue view <number> --comments`. Use `-F json` for machine-readable output.
-- **List issues**: `glab issue list -O json` with appropriate `--label` filters.
+- **List issues**: titles and state only, then read the ones you pick: `glab issue list --per-page 100 -O json | jq 'map({iid, title, labels, assignees: [.assignees[].username]})'`, with `--label` filters as needed.
 - **Comment on an issue**: `glab issue note <number> --message "..."`. GitLab calls comments "notes".
 - **Apply / remove labels**: `glab issue update <number> --label "..."` / `--unlabel "..."`. Multiple labels can be comma-separated or by repeating the flag.
 - **Close**: `glab issue close <number>`. `glab issue close` does not accept a closing comment, so post the explanation first with `glab issue note <number> --message "..."`, then close.
-- **Claim**: read `glab issue view <n> -F json` (`assignees`); another user there means the ticket is taken. Otherwise `glab issue update <n> --assignee @me`, before any branch or worktree.
-- **Complete**: a ticket finished on an integration branch, before its MR merges: note where it landed, then `glab issue close <n>`. Work with its own MR closes through `Closes #<n>` instead.
+- **Claim**: read `glab issue view <n> -F json` (`assignees`); another user there means the ticket is taken. Otherwise `glab issue update <n> --assignee @me`, then mark it **In progress**, before any branch or worktree. A parent spec goes In progress with it.
+- **Land**: a ticket merged into an integration branch stays open until the MR merges: note where it landed, then mark it **In review**.
 - **Merge requests**: GitLab calls PRs "merge requests". Use `glab mr create`, `glab mr view`, `glab mr note`, etc., the same shape as `gh pr ...` with `mr` in place of `pr` and `note`/`--message` in place of `comment`/`--body`.
+
+## Status
+
+The stage of the work. **In progress** and **In review** are the labels `in-progress` and `in-review`, one at a time: `glab issue update <n> --label in-review --unlabel in-progress`. **Backlog** and **Todo** are open issues without either, told apart by `ready-for-agent` or `ready-for-human`. **Done** is closed; **Not planned** is closed with `wontfix`. A closed issue is Done or Not planned whatever stage label it still carries. GitLab moves none of these by itself, except closing through `Closes #<n>`.
 
 Infer the repo from `git remote -v`; `glab` does this automatically when run inside a clone.
 
@@ -40,3 +44,4 @@ Used by `/fog`. The **map** is a single issue with **child** issues as tickets.
 - **Frontier query**: list the map's children with `glab api projects/:id/issues/<map>/links`, keeping open issues that carry a `wayfinder:<type>` label; drop any with an open blocker: a native `blocked_by` link to an open issue (`glab api projects/:id/issues/<child-iid>/links`), or an open issue in the `Blocked by` line, or an assignee; first in map order wins.
 - **Claim**: see **Claim** under Conventions, the session's first write.
 - **Resolve**: `glab issue note <n> --message "<answer>"`, then `glab issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+- **Rule out**: note why, label `wontfix`, then `glab issue close <n>`.

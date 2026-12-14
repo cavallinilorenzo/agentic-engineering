@@ -5,16 +5,24 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.
-- **Read an issue**: `gh issue view <number> --json number,title,body,labels,comments`.
-- **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
+- **Read an issue**: `gh issue view <number> --json number,title,body,labels,assignees,comments`.
+- **List issues**: titles and state only, then **Read** the ones you pick: bodies and comments of every issue flood the context. `gh api --paginate 'repos/{owner}/{repo}/issues?state=open&per_page=100' --jq '.[] | select(.pull_request | not) | {number, title, status: .status.name, labels: [.labels[].name], assignees: [.assignees[].login], blocked: .issue_dependencies_summary.blocked_by}'`. `blocked` counts open blockers. Filter by status with `gh issue list --search 'status:"In progress"'`.
 - **Make an issue a sub-issue of a parent**: `gh issue create --parent <parent> ...`, or `gh issue edit <parent> --add-sub-issue <child>` afterwards (`gh` 2.94+). Older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>` (database id, as in **Blocking** below). Without sub-issues, put `Part of #<parent>` at the top of the child body.
 - **Blocking**: GitHub's **native issue dependencies**, the canonical, UI-visible representation. Add an edge with `gh issue create --blocked-by <n>,<n> ...` or `gh issue edit <child> --add-blocked-by <blocker>` (`gh` 2.94+). Older `gh`: `gh api --method POST repos/<owner>/<repo>/issues/<child>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the blocker's numeric **database id** (`gh api repos/<owner>/<repo>/issues/<n> --jq .id`, _not_ the `#number` or `node_id`). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line at the top of the child body. A ticket is unblocked when every blocker is closed.
 - **Count open blockers**: `gh api repos/<owner>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by` (open blockers only; 0 means startable). `gh issue view <n> --json blockedBy` also lists closed blockers, so filter it: `--jq '[.blockedBy.nodes[] | select(.state == "OPEN")] | length'`.
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
-- **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
-- **Claim**: read `gh issue view <n> --json assignees`; another login there means the ticket is taken. Otherwise `gh issue edit <n> --add-assignee @me`, before any branch or worktree.
-- **Complete**: a ticket finished on an integration branch, before its PR merges: comment where it landed, then `gh issue close <n> --reason completed`. Work with its own PR closes through `Closes #<n>` instead.
+- **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number> --reason completed` (status Done), or `--reason "not planned"` for work that will not be done. A bare `close` records it as done. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
+- **Claim**: read `gh issue view <n> --json assignees`; another login there means the ticket is taken. Otherwise `gh issue edit <n> --add-assignee @me`, then mark it **In progress**, before any branch or worktree. A parent spec still in Backlog or Todo goes In progress with it.
+- **Land**: a ticket merged into an integration branch stays open until the PR merges: comment where it landed, then mark it **In review**. The PR's `Closes #<n>` turns it Done.
+
+## Status
+
+The stage of the work: **Backlog** (not ready), **Todo** (ready to start), **In progress**, **In review**, **Done**, **Not planned**. Labels say who can take it and what it lacks; the assignee is the claim.
+
+Read it with `gh api 'repos/{owner}/{repo}/issues/<n>' --jq .status.name`: the `gh issue view` JSON lacks it. Set it with `gh api -X PATCH 'repos/{owner}/{repo}/issues/<n>' -f status="In progress" --jq .status.name`. `gh issue` has no flag or JSON field for it. The printed name confirms the write: without triage permission GitHub ignores it silently. **Done** and **Not planned** close the issue.
+
+GitHub moves some on its own: a new issue starts in Backlog, assigning a person moves it to Todo (never to In progress), a linked draft PR to In progress, a linked ready PR (`Closes #<n>`) to In review, and closing to Done or Not planned.
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
@@ -43,4 +51,5 @@ Used by `/fog`. The **map** is a single issue with **child** issues as tickets.
 - **Blocking**: see **Blocking** under Conventions.
 - **Frontier query**: list the map's open children (`gh issue list --state open`, scoped to the map's sub-issues / task list), drop any with an open blocker (see **Count open blockers**, or an open issue in the `Blocked by` line) or an assignee; first in map order wins.
 - **Claim**: see **Claim** under Conventions, the session's first write.
-- **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+- **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n> --reason completed`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+- **Rule out**: comment why, then `gh issue close <n> --reason "not planned"`.

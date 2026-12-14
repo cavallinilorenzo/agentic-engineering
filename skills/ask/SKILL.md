@@ -12,7 +12,7 @@ Before saying what a skill does or recommending that a step be skipped, read tha
 
 ## Steps
 
-1. **Without a question:** look at where the user is, then recommend. Read `git status`, the current branch, `git rev-parse --git-dir`, and `gh pr view` if a PR exists. Check for a receipt at `$(git rev-parse --git-path verification-receipt.md)`.
+1. **Without a question:** look at where the user is, then recommend. Read `git status`, the current branch, `git rev-parse --git-dir`, and `gh pr view` if a PR exists. Check for a receipt at `$(git rev-parse --git-path verification-receipt.md)`. With a `docs/agents/issue-tracker.md`, run its **List** command: In review with an open PR waits for `/explain` and merge, without one it sits on a `/swarm` branch (`/swarm` while tickets remain, then `/ship`); In progress waits for its own session, an unblocked Todo for `/build`, a Backlog spec with no tickets for `/slice`. A tracker doc with no **Land** command is out of date: suggest `/setup`.
 2. **Recommend one next command,** with one sentence on why and the alternative that would change your mind. Give the whole map only when asked.
 
 Done when the user has one next action, or their question about the workflow is answered with a pointer to the skill that owns it.

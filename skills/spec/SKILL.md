@@ -14,7 +14,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 1. Read enough of the repo to use its domain vocabulary (`GLOSSARY.md` or legacy `CONTEXT.md`) and to respect ADRs in the area.
 2. Write the spec with the template below. Every acceptance criterion must be something an outsider could check by using the product.
-3. Publish it to the tracker with the `ready-for-agent` label.
+3. Publish it to the tracker in **Backlog**. When the change is obvious enough to build without slicing, label it `ready-for-agent` and mark it **Todo**.
 
 Done when the issue exists and its URL is shown. Finish by telling the user the next step: `/slice <issue>`, or `/build <issue>` when the change is obvious.
 
