@@ -1,6 +1,6 @@
 {
   "name": "agentic-engineering",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Skills and subagents for engineering software with coding agents: spec, slice, test-first build, verification receipts, independent review and pull requests.",
   "author": {
     "name": "Lorenzo Cavallini",

@@ -43,8 +43,8 @@ Work through these in order, cheapest first: each gate spares the dearer ones be
 
 1. Push, then write the title and body in English, keeping domain terms in the glossary's language.
 2. **Title:** Conventional Commits, `type(scope): imperative subject`, at most 72 characters, no trailing period.
-3. **Body:** the template below. Use `Closes #<n>` when the work comes from an issue.
-4. `gh pr create`, marked ready.
+3. **Body:** the template below. Use `Closes #<n>` when the work comes from an issue. A `/swarm` branch closes the spec and each of its landed tickets, with the keyword repeated per issue: `Closes #12, closes #13`.
+4. `gh pr create`, marked ready. GitHub then moves each linked issue to In review; on another tracker, mark it **In review** yourself.
 5. **Screenshots**, when the UI changed. GitHub has no public upload API, so give the user the local paths to drag into the PR description, after confirming each image shows synthetic data. Host them nowhere yourself: a release, tag or branch made for them publishes something the repo's rules may reserve for humans.
 6. **Watch CI.** Start `gh pr checks <pr> --watch --fail-fast` in the background, with `Monitor` where the harness has it, and resume when it ends. On a failure the branch caused, read the failing log (`gh run view <run-id> --log-failed`), fix it, run gate 3, commit, push and watch again. Run gate 5 again only when the fix changed behaviour, not for a fix confined to a test, a config or a workflow file. A failure the branch cannot cause (an outage, a missing secret, a flaky job that passes on rerun) goes to the user with the job link.
 

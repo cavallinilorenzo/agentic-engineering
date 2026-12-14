@@ -13,6 +13,7 @@ Write the per-repo configuration the other skills read. Detect first, and ask on
 1. **Explore.** Read `git remote -v`; `AGENTS.md`, `CLAUDE.md` and any `## Agent skills` block; `GLOSSARY.md` or legacy `CONTEXT.md`; `docs/adr/`; `docs/agents/`; `.gitignore`; CI workflows; test and build commands; release workflows; `.github/pull_request_template.md`. Report what you found in a few lines.
 2. **Decide with the user:**
    - **Issue tracker.** Propose the host of the remote: GitHub, GitLab, or local markdown for a repo with none. Keep what exists.
+   - **Statuses.** On GitHub, run `gh api 'repos/{owner}/{repo}/planning-statuses'`. On a 404 the repo has none: write the tracker doc without its `## Status` section. An existing tracker doc without that section gets it, along with the current **List**, **Claim**, **Land** and close commands.
    - **Labels.** Keep the defaults: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`.
    - **Domain docs.** Single context unless the repo is a monorepo. Offer to `git mv` a legacy `CONTEXT.md` to `GLOSSARY.md` only if the user wants it; otherwise record the existing name.
    - **Risk.** Propose the floor, high-risk paths, and whether the repo is `sensitive` (client, financial or personal data).

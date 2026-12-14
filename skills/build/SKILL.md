@@ -12,8 +12,8 @@ Talk to the user in their language. Commits, PR text, issue text and code stay i
 
 ## Steps
 
-1. **Load the work, and check it may start.** If the user passed a reference, fetch it with its comments, labels, assignee and blocking links, and state its title. Otherwise use the conversation. Stop **now**, before any worktree, if a comment or label says the ticket is not approved, on hold, blocked or waiting for a decision, if a blocker is still open, or if it is assigned to someone other than the user. Quote the line, give one recommendation, and wait. A ticket that passes this check is not questioned again later.
-   Then **claim** it: assign it to the user on the tracker (`@me`), before any worktree. An unassigned ticket looks free, and someone else builds and merges it while you work.
+1. **Load the work, and check it may start.** If the user passed a reference, fetch it with its comments, labels, assignee and blocking links, and state its title. Otherwise use the conversation. Stop **now**, before any worktree, if a comment or label says the ticket is not approved, on hold, blocked or waiting for a decision, if a blocker is still open, if its status is In review, Done, Not planned or Duplicate, or if it is assigned to someone other than the user. Quote the line, give one recommendation, and wait. A ticket that passes this check is not questioned again later.
+   Then **claim** it: assign it to the user on the tracker (`@me`) and mark it **In progress**, as the tracker doc's **Claim** says, before any worktree. An unassigned ticket looks free, and someone else builds and merges it while you work. A tracker doc with no **Status** section has no statuses: skip status steps.
 2. **Enter a worktree.** You are in one when `git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`. Otherwise use the harness's worktree tool, or:
    ```bash
    git fetch origin

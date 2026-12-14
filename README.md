@@ -414,10 +414,14 @@ You can skip this phase when the work is small and clear.
 
 With a single slice the plan is a comment on the issue. With several slices it creates one ticket for each, with the tracker's native blocking links.
 
+### Issue statuses
+
+Where the tracker has them, the skills keep the stage of each issue current: **Backlog** after `/spec`, **Todo** once sliced or ready to build, **In progress** when claimed, **In review** with an open PR or once landed on a `/swarm` branch, **Done** on merge, **Not planned** when ruled out. Labels say who can take it (`ready-for-agent`, `ready-for-human`) and what it lacks (`needs-info`). On GitHub this uses [issue statuses](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses), in public preview; a repo set up before this needs `/setup` again.
+
 ### 3. Build
 
-- **`/build`** works on one ticket: assigns it to you, creates the worktree, writes the test first, implements, commits and launches the `verifier`.
-- **`/swarm`** runs all the tickets of the spec following the blocks: independent ones in parallel, the others as soon as they are unblocked. One mid-tier subagent per ticket (Sonnet in Claude Code), each in its own worktree, towards a single integration branch and a single PR. It assigns the spec and its tickets to you first, and closes each ticket as soon as it is merged into the integration branch; the spec closes when the PR merges. One verification at the end, and review in `/ship`.
+- **`/build`** works on one ticket: assigns it to you, marks it In progress, creates the worktree, writes the test first, implements, commits and launches the `verifier`.
+- **`/swarm`** runs all the tickets of the spec following the blocks: independent ones in parallel, the others as soon as they are unblocked. One mid-tier subagent per ticket (Sonnet in Claude Code), each in its own worktree, towards a single integration branch and a single PR. It assigns the spec and its tickets to you first, and moves each ticket to In review once it is merged into the integration branch; spec and tickets close when the PR merges. One verification at the end, and review in `/ship`.
 - **`/fix`** first creates a command that "goes red" on that bug, then minimises, forms hypotheses, finds the root cause, writes the regression test and verifies.
 - **`/ui`** builds with a budgeted visual loop ([details](#interfaces)).
 
