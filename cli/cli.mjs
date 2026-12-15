@@ -329,7 +329,10 @@ async function install() {
   if (!skills.length) { console.error("No skill chosen, nothing to do."); process.exit(2); }
   const claude = agents.some((a) => a.id === "claude-code");
   const subagents = claude ? names("agents", false) : [];
-  const script = claude && scope === "global" ? at(".claude/agentic-engineering/clean-worktrees.sh") : null;
+  // One copy any agent can run, and Claude Code's own path, which the SessionStart hook in the README names.
+  const scripts = scope === "global"
+    ? [at(".agents/agentic-engineering/clean-worktrees.sh"), ...(claude ? [at(".claude/agentic-engineering/clean-worktrees.sh")] : [])]
+    : [];
   const mode = flags.has("--copy") ? "copy" : "link";
 
   // Folders that need their own entry, with the agents reading each.
@@ -350,7 +353,7 @@ async function install() {
         return [i ? "" : "Agents", a.label.padEnd(width) + dim(how)];
       }),
       ...(subagents.length ? [["Subagents", `${subagents.map((x) => x.replace(/\.md$/, "")).join(", ")} ${arrow} ${show(at(".claude/agents"))}`]] : []),
-      ...(script ? [["Script", `clean-worktrees.sh ${arrow} ${show(dirname(script))}`]] : []),
+      ...scripts.map((s, i) => [i ? "" : "Script", `clean-worktrees.sh ${arrow} ${show(dirname(s))}`]),
     ];
     ui.note(rows.map(([k, v]) => dim(k.padEnd(11)) + v).join("\n"), dry ? "Plan (dry run)" : "Plan");
     if (!dry && !ask(await ui.confirm({ message: "Install?", initialValue: true }))) { ui.cancel("Cancelled. Nothing changed."); process.exit(0); }
@@ -376,7 +379,7 @@ async function install() {
   }
   for (const f of subagents) { copy(join(pkgRoot, "agents", f), at(".claude/agents/" + f), st.owned); paths.push(at(".claude/agents/" + f)); }
   // Stable path for the SessionStart hook described in the README: it lives in ~/.claude/settings.json.
-  if (script) {
+  for (const script of scripts) {
     say(`${dry ? "would copy" : "copied"} ${script}`);
     if (!dry) { mkdirSync(dirname(script), { recursive: true }); cpSync(join(pkgRoot, "scripts", "clean-worktrees.sh"), script); }
     paths.push(dirname(script));

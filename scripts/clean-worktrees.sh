@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 #
-# Removes worktrees under <repo>/.claude/worktrees whose pull request is done.
-# When anything is uncertain, the worktree stays.
+# Removes the worktrees of finished work, and the local branches left behind.
+# Worktrees live under <repo>/.agents/worktrees (any agent) or
+# <repo>/.claude/worktrees (Claude Code's own). When anything is uncertain,
+# the worktree or branch stays.
 #
 # Usage:
 #   clean-worktrees.sh [--dry-run] [repo]           one repo (default: current)
@@ -11,6 +13,9 @@
 # merged PR head. A review worktree (pr-<number>) is removed when the PR is
 # merged or closed and HEAD belongs to the PR. Either way it must be clean,
 # unlocked, and not the working directory of any process.
+#
+# A local branch with no worktree is removed when its PR is merged at the
+# branch tip, or when the tip is already contained in the default branch.
 set -u
 
 DRY_RUN=0
@@ -27,7 +32,7 @@ log() {
 }
 
 die_usage() {
-  sed -n '3,12p' "$0" | sed 's/^# \{0,1\}//' >&2
+  sed -n '3,18p' "$0" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 
@@ -85,12 +90,11 @@ review_pr_is_done_at() {
 
 consider() {
   local repo="$1" wt="$2" head="$3" branch="$4" locked="$5"
-  local prefix="$repo/.claude/worktrees/" name
-  case "$wt" in
-    "$prefix"*) ;;
-    *) return 0 ;;
-  esac
-  name="${wt#"$prefix"}"
+  local name prefix
+  for prefix in "$repo/.agents/worktrees/" "$repo/.claude/worktrees/"; do
+    case "$wt" in "$prefix"*) name="${wt#"$prefix"}"; break ;; esac
+  done
+  [ -n "${name:-}" ] || return 0
 
   if [ "$locked" = 1 ]; then log "keep $wt: locked"; return 0; fi
   [ -d "$wt" ] || return 0
@@ -131,11 +135,41 @@ consider() {
   log "removed $wt"
 }
 
+branch_is_in_default() {
+  local default
+  default="$(git -C "$1" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)" || return 1
+  # A tip equal to the default tip may be a branch just created: it stays.
+  [ "$(git -C "$1" rev-parse "$default" 2>/dev/null)" != "$2" ] || return 1
+  git -C "$1" merge-base --is-ancestor "$2" "$default" 2>/dev/null
+}
+
+# A local branch no worktree holds. It goes when its work is provably on the
+# default branch: merged PR at this exact tip, or the tip is an ancestor of it.
+consider_branch() {
+  local repo="$1" branch="$2" tip
+  is_default_branch "$repo" "$branch" && return 0
+  tip="$(git -C "$repo" rev-parse --verify -q "refs/heads/$branch")" || return 0
+  if ! branch_is_in_default "$repo" "$tip" && ! branch_pr_is_merged_at "$repo" "$branch" "$tip"; then
+    return 0
+  fi
+  if [ "$DRY_RUN" = 1 ]; then log "would delete branch $branch in $repo"; return 0; fi
+  git -C "$repo" branch -D "$branch" >/dev/null 2>&1 && log "deleted branch $branch in $repo"
+}
+
+clean_branches() {
+  local repo="$1" branch held
+  held="$(git -C "$repo" worktree list --porcelain | sed -n 's|^branch refs/heads/||p')"
+  while IFS= read -r branch; do
+    [ -n "$branch" ] || continue
+    printf '%s\n' "$held" | grep -qxF -- "$branch" && continue
+    consider_branch "$repo" "$branch" </dev/null
+  done < <(git -C "$repo" for-each-ref --format='%(refname:short)' refs/heads)
+}
+
 clean_repo() {
   local repo="$1" line wt="" head="" branch="" locked=0 top
   top="$(git -C "$repo" rev-parse --show-toplevel 2>/dev/null)" || return 0
   repo="$(cd "$top" && pwd -P)"
-  [ -d "$repo/.claude/worktrees" ] || return 0
   command -v gh >/dev/null 2>&1 || { log "skip $repo: gh not installed"; return 0; }
   git -C "$repo" worktree prune
 
@@ -151,14 +185,15 @@ clean_repo() {
         ;;
     esac
   done < <(git -C "$repo" worktree list --porcelain; echo)
+  clean_branches "$repo"
 }
 
 if [ -n "$ALL_ROOT" ]; then
   find "$ALL_ROOT" -maxdepth 6 \
-    \( -name node_modules -o -name target -o -name .venv -o -name .git \) -prune -o \
-    -type d -path '*/.claude/worktrees' -print -prune 2>/dev/null |
+    \( -name node_modules -o -name target -o -name .venv -o -path '*/.agents/worktrees' -o -path '*/.claude/worktrees' \) -prune -o \
+    -name .git -type d -print -prune 2>/dev/null |
     while IFS= read -r dir; do
-      clean_repo "${dir%/.claude/worktrees}" </dev/null
+      clean_repo "${dir%/.git}" </dev/null
     done
 else
   clean_repo "${REPO:-.}"

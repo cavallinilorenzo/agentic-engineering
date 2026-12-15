@@ -195,7 +195,7 @@ The skills are plain `SKILL.md` folders, the [Agent Skills](https://agentskills.
 
 - **`reviewer` and `verifier` subagents:** Claude Code's format, so they are installed only with Claude Code (the plugin carries them too). Without subagents, `judge` reviews one axis at a time and the skills run verification in the same session.
 - **Model per subagent:** the skills name tiers (_mid-tier_, _top-tier_) with the Claude Code value in brackets. An agent that cannot pick a model per subagent runs everything on the session's model.
-- **Worktree cleanup hook:** it lives in `~/.claude/settings.json`, so it is installed for Claude Code only.
+- **Worktree cleanup hook:** it lives in `~/.claude/settings.json`, so the session-start run is Claude Code only. Other agents get the same cleanup when a skill starts.
 - **`disable-model-invocation`:** agents that ignore it may also start commands such as `/ship` on their own.
 
 ### 2. Retire replaced skills (optional)
@@ -213,7 +213,7 @@ These things must be done by hand:
 
 ### 3. Enable automatic worktree cleanup
 
-The installation copies the script to `~/.claude/agentic-engineering/clean-worktrees.sh`. Add this to `~/.claude/settings.json`, with your own username:
+The installation copies the script to `~/.agents/agentic-engineering/clean-worktrees.sh` (the skills run it from there) and, for Claude Code, to `~/.claude/agentic-engineering/clean-worktrees.sh`. For the session-start run, add this to `~/.claude/settings.json`, with your own username:
 
 ```json
 {
@@ -377,7 +377,7 @@ They are copied unchanged from GPUI Kit, under Apache-2.0: see [NOTICE.md](NOTIC
 
 | Situation | What you do |
 |---|---|
-| PR merged | Nothing: at the next session the worktree and the local branch disappear |
+| PR merged | Nothing: at the next `/build`, `/fix`, `/ship` or Claude Code session the worktree and the local branch disappear |
 | I want to clean up right now | `./scripts/clean-worktrees.sh` in the repo |
 | I want to see what would be removed | `./scripts/clean-worktrees.sh --dry-run --all ~/Developer` |
 | A worktree is not removed | Look at the log: `~/.local/state/agentic-engineering/clean-worktrees.log` |
@@ -541,23 +541,25 @@ They are two different things and you need both:
 - A **branch** is a line of history.
 - A **worktree** is the folder in which that branch is open.
 
-A folder holds only one branch open at a time. With two agents in the same folder, the second would change files under the first one's feet. Since I often launch several agents together, **every implementation works in its own worktree**, in `.claude/worktrees/<topic>`.
+A folder holds only one branch open at a time. With two agents in the same folder, the second would change files under the first one's feet. Since I often launch several agents together, **every change to a file works in its own worktree**, docs and ADRs included, in `.agents/worktrees/<topic>`: a plain folder, so Claude Code, Codex, Antigravity and any other agent can open it. The branch is born with the worktree and stays local until `/ship` pushes it and opens the PR. The PR closes the circle: after the merge, the cleaner removes the worktree and the local branch (GitHub deletes the remote one).
 
 Cost: each worktree is a new folder, to be prepared with dependencies and `.env`. The `setup` line in `docs/agents/engineering.md` tells the agent how. In a Rust project the build also starts from scratch.
 
 ### Automatic cleanup
 
-`scripts/clean-worktrees.sh` starts in the background at every session start ([how to enable it](#3-enable-automatic-worktree-cleanup)) and checks all the repos in the given folder. It removes the worktree and the local branch only if **all** these conditions are true:
+`clean-worktrees.sh` runs at the start of `/build`, `/fix` and `/ship` in any agent, and in Claude Code also at every session start ([how to enable it](#3-enable-automatic-worktree-cleanup)); the hook checks all the repos in the given folder. It removes the worktree and the local branch only if **all** these conditions are true:
 
 | Check | Why |
 |---|---|
-| It lives in `.claude/worktrees/` | Does not touch worktrees created elsewhere by hand |
+| It lives in `.agents/worktrees/` or `.claude/worktrees/` | Does not touch worktrees created elsewhere by hand |
 | Its PR is merged **at that exact commit** | A commit made after the merge must not be lost |
 | No changes, not even untracked files | Uncommitted work stays |
 | It is not locked (`git worktree lock`) | Respects an explicit lock |
 | No process is working inside it | Does not delete the folder under an active agent |
 
 **When in doubt it stays.** If GitHub does not answer, if the PR is only closed or if `gh` is missing, the worktree is not touched. Ignored files, like `node_modules`, do not block removal.
+
+A local branch **without** a worktree goes too, when its PR is merged at the branch tip or the tip is already inside the default branch. A branch at the default tip stays: it may be new.
 
 The `pr-<number>` review worktrees, created by `/explain`, disappear when the PR is merged or closed, unless they contain commits foreign to the PR.
 
