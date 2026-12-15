@@ -26,11 +26,11 @@ Write the per-repo configuration the other skills read. Detect first, and ask on
    - `docs/agents/domain.md` from [domain.md](domain.md).
    - `docs/agents/engineering.md` from [engineering.md](engineering.md).
    - `.github/pull_request_template.md` with the body template from `/ship`, if the host is GitHub. If one exists, show the difference and ask.
-   - `.claude/worktrees/` in `.gitignore`.
+   - `.agents/worktrees/` and `.claude/worktrees/` in `.gitignore`.
 5. **Configure the host,** with the user's approval: create missing labels; on GitHub, enable deleting head branches on merge with `gh repo edit --delete-branch-on-merge`.
 6. **Prove the recipe.** Run each command in `engineering.md` once, from a clean checkout where you can, and fix what fails.
 
-Done when every command in the recipe has run, the files are written, and the user has seen a summary. Commit on a branch and tell the user the next step: `/ship`.
+Done when every command in the recipe has run, the files are written, and the user has seen a summary. Do all of it in a worktree, as `/build` step 2 creates it, and commit on its branch and tell the user the next step: `/ship`.
 
 ## The Agent skills block
 
@@ -38,6 +38,8 @@ Done when every command in the recipe has run, the files are written, and the us
 ## Agent skills
 
 Workflow: see `/ask`. Before verifying or reviewing, read `docs/agents/engineering.md`.
+
+Every change to a file of this repo starts in a worktree on its own branch, as `/build` step 2 describes, whatever the agent and however small the change.
 
 In a worktree, run plain commands from its folder, one per call, and change files with the edit tools: the harness refuses what it cannot prove stays inside the worktree, such as `cd`, `git -C`, chained or heredoc scripts and `sed -i`.
 

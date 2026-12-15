@@ -33,6 +33,7 @@ check "links relatively" 'case "$(readlink "$H/skills/spec")" in /*) false ;; es
 check "copies a nested skill file" '[ -f "$H/skills/fix/scripts/hitl-loop.template.sh" ]'
 check "copies an agent" '[ -f "$H/agents/reviewer.md" ]'
 check "copies the worktree script" '[ -f "$H/agentic-engineering/clean-worktrees.sh" ]'
+check "copies it where any agent finds it" '[ -f "$A/agentic-engineering/clean-worktrees.sh" ]'
 check "backs up a colliding dir" 'grep -q mine "$H"/backups/*/skills/grill/SKILL.md'
 check "replaces a dangling link" '[ -f "$H/skills/tdd/SKILL.md" ]'
 check "leaves legacy alone without --retire" '[ -d "$H/skills/wayfinder" ]'

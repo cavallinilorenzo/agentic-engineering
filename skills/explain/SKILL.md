@@ -17,7 +17,7 @@ Start in fresh context. If this session wrote the code, tell the user to `/clear
 1. **Load.** Default: the PR of the current branch, else the number the user passed. Read `gh pr view`, `gh pr diff`, `gh pr checks`, the linked issues and the review comments. Read files beyond the diff wherever the behaviour needs them.
 2. **Check the receipt.** Compare the commit in the PR's Verification section with the PR head. A different commit means **stale**, and you say so first.
 3. **Classify.** Call the Skill tool with `risk`, independently of what the PR claims.
-4. **Run it when reading is not enough.** For someone else's PR, or when other work is open here, use a worktree at `.claude/worktrees/pr-<number>`. Run only commands the repo's recipe names. For a PR from outside the team, ask before running anything.
+4. **Run it when reading is not enough.** For someone else's PR, or when other work is open here, use a worktree at `.agents/worktrees/pr-<number>`. Run only commands the repo's recipe names. For a PR from outside the team, ask before running anything.
 5. **Explain**, in the user's language, using the structure below.
 6. **Stay open.** Answer questions by reading the code, not from memory.
 
