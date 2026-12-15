@@ -94,9 +94,11 @@ git -C "$R/.agents/worktrees/neutral" commit -q --allow-empty -m "neutral work"
 git -C "$R/.agents/worktrees/neutral" rev-parse HEAD >"$T/merged/feat_neutral"
 git -C "$R" worktree add -q -b feat/neutral-open "$R/.agents/worktrees/neutral-open" main
 git -C "$R/.agents/worktrees/neutral-open" commit -q --allow-empty -m "open work"
-git -C "$R" branch feat/pr-merged main
+git -C "$R" branch feat/local-only main              # inside main, never pushed, no PR: may be new work
+git -C "$R" branch feat/gone main && git -C "$R" push -q origin feat/gone
+git -C "$R" branch --set-upstream-to=origin/feat/gone feat/gone >/dev/null
 git -C "$R" commit -q --allow-empty -m "squash landed"   # leaves main ahead of the branches below
-git -C "$R" branch feat/pr-merged-tip main
+git -C "$R" push -q origin --delete feat/gone && git -C "$R" fetch -q --prune origin
 git -C "$R" checkout -q -b feat/pr-merged-work main~1
 git -C "$R" commit -q --allow-empty -m "squashed work"
 git -C "$R" rev-parse HEAD >"$T/merged/feat_pr-merged-work"
@@ -112,18 +114,22 @@ git -C "$R" branch feat/at-tip main
 # Offline: nothing may go.
 touch "$T/offline"; run "$R"; rm "$T/offline"
 kept merged-clean "offline: must keep everything"
-branch_kept feat/pr-merged-work "offline: must keep branches"
+branch_kept feat/pr-merged-work "offline: a PR cannot be proven, branch kept"
+branch_gone feat/gone "offline: the gone-upstream proof is local, so that branch goes"
 
 # Dry run: nothing may go.
 run --dry-run "$R"
 kept merged-clean "dry run must keep the worktree"
+branch_kept feat/pr-merged-work "dry run must keep branches"
+grep -q "would delete branch feat/pr-merged-work" "$T/out" || { echo "FAIL: dry run must report branches"; fail=1; }
 grep -q "would remove .*merged-clean" "$T/out" || { echo "FAIL: dry run must report"; fail=1; }
 
 run "$R"
 [ ! -e "$R/.agents/worktrees/neutral" ] || { echo "FAIL: .agents/worktrees: merged worktree removed"; fail=1; }
 [ -d "$R/.agents/worktrees/neutral-open" ] || { echo "FAIL: .agents/worktrees: open worktree kept"; fail=1; }
 branch_gone feat/neutral ".agents/worktrees: local branch removed"
-branch_gone feat/pr-merged "branch inside the default branch: deleted"
+branch_gone feat/gone "pushed, remote deleted, inside the default branch: deleted"
+branch_kept feat/local-only "local-only branch inside the default branch, no PR: kept"
 branch_gone feat/pr-merged-work "worktree-less branch, PR merged at its tip: deleted"
 branch_kept feat/pr-merged-late "worktree-less branch with a commit after the merge: kept"
 branch_kept feat/unmerged-work "worktree-less branch with unmerged work: kept"
@@ -148,8 +154,21 @@ kept pr-9 "review worktree with a local commit: kept"
 grep -q "keep .*pr-9" "$T/out" || { echo "FAIL: last worktree in the list was not evaluated"; fail=1; }
 
 kill "$HOLD" 2>/dev/null; wait "$HOLD" 2>/dev/null
+# Started from inside a linked worktree, it still cleans the main repo.
+git -C "$R" worktree add -q -b feat/from-inside "$R/.agents/worktrees/from-inside" main
+git -C "$R/.agents/worktrees/from-inside" commit -q --allow-empty -m "inside work"
+git -C "$R/.agents/worktrees/from-inside" rev-parse HEAD >"$T/merged/feat_from-inside"
+run "$R/.agents/worktrees/neutral-open"
+[ ! -e "$R/.agents/worktrees/from-inside" ] || { echo "FAIL: run from inside a worktree: merged worktree removed"; fail=1; }
 run "$R"
 gone busy "after the process exits: removed"
+
+# A repo with no worktree folder is never touched, even with a merged branch and a gone upstream.
+N="$T/plain"; git init -q "$N"; git -C "$N" commit -q --allow-empty -m init
+git -C "$N" checkout -q -b feat/plain-merged && git -C "$N" commit -q --allow-empty -m w && git -C "$N" checkout -q main
+git -C "$N" rev-parse feat/plain-merged >"$T/merged/feat_plain-merged"
+run "$N"
+git -C "$N" rev-parse -q --verify refs/heads/feat/plain-merged >/dev/null || { echo "FAIL: repo without worktree folders: branch kept"; fail=1; }
 
 # --all finds repos; a branch merged from a submodule-bearing worktree goes too.
 S="$T/root/group/sub"; mkdir -p "$T/root/group"

@@ -24,7 +24,7 @@ Run `~/.agents/agentic-engineering/clean-worktrees.sh` first when it exists, so 
 
 One candidate goes ahead. Several: ask once, listing each with its last commit subject. None: stop and say what you searched.
 
-Then work inside that branch's worktree, leaving the folder the user started in as it was: enter it with the harness's tool for an existing worktree, or run every command from its folder. A branch without a worktree gets one: `git worktree add .agents/worktrees/<topic> <branch>`.
+Then work inside that branch's worktree, leaving the folder the user started in as it was: run every command from its folder. A branch without a worktree gets one: `git worktree add .agents/worktrees/<topic> <branch>`.
 
 ## Gates
 

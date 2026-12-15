@@ -559,8 +559,7 @@ Cost: each worktree is a new folder, to be prepared with dependencies and `.env`
 
 **When in doubt it stays.** If GitHub does not answer, if the PR is only closed or if `gh` is missing, the worktree is not touched. Ignored files, like `node_modules`, do not block removal.
 
-A local branch **without** a worktree goes too, when its PR is merged at the branch tip or the tip is already inside the default branch. A branch at the default tip stays: it may be new.
-
+A local branch **without** a worktree goes too, when its PR is merged into the default branch at the branch tip, or when it was pushed, its remote branch is gone and its tip is inside the default branch. A branch that was never pushed and has no merged PR stays. Only repos that have a `.agents/worktrees` or `.claude/worktrees` folder are touched.
 The `pr-<number>` review worktrees, created by `/explain`, disappear when the PR is merged or closed, unless they contain commits foreign to the PR.
 
 Also enable deletion of the remote branch on merge in GitHub. `/setup` suggests it.

@@ -73,8 +73,12 @@ is_default_branch() {
   return 1
 }
 
+# Merged into the default branch: a stacked PR merged into another branch does not count.
 branch_pr_is_merged_at() {
-  (cd "$1" && gh pr list --head "$2" --state merged --limit 30 \
+  local default base=()
+  default="$(git -C "$1" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)"
+  [ -n "$default" ] && base=(--base "${default#origin/}")
+  (cd "$1" && gh pr list --head "$2" --state merged ${base[@]+"${base[@]}"} --limit 30 \
     --json headRefOid --jq '.[].headRefOid' 2>/dev/null) | grep -qx "$3"
 }
 
@@ -135,25 +139,31 @@ consider() {
   log "removed $wt"
 }
 
-branch_is_in_default() {
+# Without a PR to prove it, a branch goes only when it was pushed, its remote
+# branch is gone (deleted after the merge), and its tip is inside the default
+# branch. A local-only branch behind an old default may be new work: it stays.
+branch_was_merged_and_pushed() {
   local default
   default="$(git -C "$1" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)" || return 1
-  # A tip equal to the default tip may be a branch just created: it stays.
-  [ "$(git -C "$1" rev-parse "$default" 2>/dev/null)" != "$2" ] || return 1
-  git -C "$1" merge-base --is-ancestor "$2" "$default" 2>/dev/null
+  [ "$(git -C "$1" for-each-ref --format='%(upstream:track)' "refs/heads/$2")" = "[gone]" ] || return 1
+  git -C "$1" merge-base --is-ancestor "$3" "$default" 2>/dev/null
 }
 
 # A local branch no worktree holds. It goes when its work is provably on the
-# default branch: merged PR at this exact tip, or the tip is an ancestor of it.
+# default branch: merged PR at this exact tip, or pushed, remote gone, tip inside it.
 consider_branch() {
   local repo="$1" branch="$2" tip
   is_default_branch "$repo" "$branch" && return 0
   tip="$(git -C "$repo" rev-parse --verify -q "refs/heads/$branch")" || return 0
-  if ! branch_is_in_default "$repo" "$tip" && ! branch_pr_is_merged_at "$repo" "$branch" "$tip"; then
+  if ! branch_pr_is_merged_at "$repo" "$branch" "$tip" && ! branch_was_merged_and_pushed "$repo" "$branch" "$tip"; then
     return 0
   fi
   if [ "$DRY_RUN" = 1 ]; then log "would delete branch $branch in $repo"; return 0; fi
-  git -C "$repo" branch -D "$branch" >/dev/null 2>&1 && log "deleted branch $branch in $repo"
+  if git -C "$repo" branch -D "$branch" >/dev/null 2>&1; then
+    log "deleted branch $branch in $repo"
+  else
+    log "keep branch $branch in $repo: git refused"
+  fi
 }
 
 clean_branches() {
@@ -163,15 +173,17 @@ clean_branches() {
     [ -n "$branch" ] || continue
     printf '%s\n' "$held" | grep -qxF -- "$branch" && continue
     consider_branch "$repo" "$branch" </dev/null
-  done < <(git -C "$repo" for-each-ref --format='%(refname:short)' refs/heads)
+  done < <(git -C "$repo" for-each-ref --format='%(refname:lstrip=2)' refs/heads)
 }
 
 clean_repo() {
   local repo="$1" line wt="" head="" branch="" locked=0 top
-  top="$(git -C "$repo" rev-parse --show-toplevel 2>/dev/null)" || return 0
-  repo="$(cd "$top" && pwd -P)"
+  # From inside a linked worktree, the repo is the main checkout, not that worktree.
+  top="$(cd "$repo" 2>/dev/null && cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd -P)" || return 0
+  case "$top" in */.git) repo="${top%/.git}" ;; *) return 0 ;; esac
+  # A repo with neither worktree folder never used these skills: leave it alone.
+  [ -d "$repo/.agents/worktrees" ] || [ -d "$repo/.claude/worktrees" ] || return 0
   command -v gh >/dev/null 2>&1 || { log "skip $repo: gh not installed"; return 0; }
-  git -C "$repo" worktree prune
 
   while IFS= read -r line; do
     case "$line" in
