@@ -13,9 +13,9 @@ Read by `/verify`, `/judge`, `/build`, `/ship`, `/ui` and `/release`.
 
 - setup: `<command that prepares a new worktree: dependencies, env from an example file>`
 - checks:
-  - `<lint or typecheck command>`
-  - `<test command>`
-  - `<build command>`
+  - fast: `<format, lint, and a typecheck or debug build>`
+  - tests: `<test command>`, and how to run only the tests of one area
+  - full: `<command that replays every CI lane, release build included>`: CI's; run it locally when no CI covers it or to reproduce a CI failure
 - run: `<command that starts the real app>`, available at `<url or how to reach it>`
 - exercise: <how an agent observes real behaviour here: browser, curl, CLI, simulator>
 - screenshots: <e.g. `npx playwright screenshot`, `xcrun simctl io booted screenshot`, or none>
