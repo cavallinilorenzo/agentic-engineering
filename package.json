@@ -1,6 +1,6 @@
 {
   "name": "agentic-engineering",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Skills and subagents for engineering software with coding agents: Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, Antigravity, OpenCode and more.",
   "keywords": [
     "claude-code",
