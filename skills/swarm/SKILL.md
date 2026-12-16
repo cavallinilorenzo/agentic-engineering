@@ -26,6 +26,7 @@ Talk to the user in their language. Commits, PR text, issue text and code stay i
 4. **Create the integration branch** `feat/<n>-<topic>` from the default branch, in a worktree as `/build` step 2 creates it, where `<n>` is the spec's issue number, so `/ship #<n>` finds it.
 5. **Run the frontier.** At most two implementers at a time unless the user asks for more. Each is a fresh background subagent in its own worktree (`isolation: worktree` in Claude Code) on the mid-tier model, whatever model this session runs: a top-tier implementer costs about eight times as much and drains the usage limit mid-swarm. Rerun a ticket on the top-tier model only after a mid-tier implementer has failed it. Mark its ticket **In progress** as it starts. Brief each through pointers to the spec, ticket and notes. The implementer:
    - confirms its worktree is based on the integration branch, and resets onto it if not;
+   - starts it warm, as `/build` step 2 says, before its first build;
    - follows the `tdd` skill (and, in a GPUI Kit repo, the `gpui-kit` skill, as `/build` step 3 says), then runs the fast checks from `engineering.md` (format, lint, tests), with no `verify` and no receipt;
    - commits after every green cycle, so a limit or crash loses minutes, not work;
    - starts long measurements (benchmarks, soaks) in the background and ends its turn; a `Monitor` or the orchestrator resumes it when they finish;
